@@ -9,6 +9,12 @@ dist/
 .venv/
 venv/
 
+# Local dev setup, recreated by scripts/setup.sh.
+# bin/loom is a symlink into .venv, so it is machine-specific.
+# .tooling/ holds a downloaded uv binary and its package cache.
+bin/
+.tooling/
+
 # Loom state (D-03, PLAN.md §0) — the DB is local-only, never committed.
 # .loom/ must be un-ignored so the committed JSONL export can live there.
 .loom/*

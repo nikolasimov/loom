@@ -32,7 +32,7 @@ Three interfaces over **one service layer**: a REST API, a Typer CLI, an MCP ser
 
 | Phase | Scope | State |
 |---|---|---|
-| P0 | Foundation: project layout, tooling, ADRs | scaffold only |
+| P0 | Foundation: project layout, tooling, ADRs | done |
 | P1 | Core & DB: engine, models, migrations, state machine, ready query | not started |
 | P2 | Claims, handoffs, reviews | not started |
 | P3 | HTTP API | not started |
@@ -48,9 +48,13 @@ The MVP cut line is **P0–P5**. Full roadmap, acceptance scenario, data model, 
 ```text
 loom/
 ├── pyproject.toml              # uv/hatchling, extras: [server] [mcp] [dev]
+├── uv.lock                     # committed lockfile
 ├── README.md
 ├── AGENTS.md                   # managed block written by `loom init`
 ├── PLAN.md
+├── scripts/
+│   ├── setup.sh                # one-command dev setup
+│   └── check.sh                # local quality gate
 ├── src/loom/
 │   ├── config.py               # flags > env > .loom/config.toml
 │   ├── db/                     # engine, models, queries, migrations
@@ -63,13 +67,49 @@ loom/
 └── docs/                       # ADRs, agent protocol
 ```
 
-## Getting started (once P0 lands)
+## Getting started
+
+P0 ships on tooling only: the `loom` command exists and reports its version, and
+the quality gate is wired up. Task, note, and serve commands arrive in later
+phases.
+
+### Setup
+
+One command sets up everything (creates `.venv`, installs dependencies, links
+`bin/loom`, installs the git hook):
 
 ```sh
-uv sync --extra server --extra mcp --extra dev
-uv run loom init
-uv run loom status
+./scripts/setup.sh
 ```
+
+Then make the command available in your shell:
+
+```sh
+export PATH="$PWD/bin:$PATH"     # add to your shell rc to make it permanent
+loom --version
+```
+
+You do not need `uv` to run `loom`; setup only uses it to install dependencies.
+From the repo root, `./bin/loom` works without touching PATH.
+
+### Commands available today
+
+```sh
+loom                # print help
+loom help           # print help
+loom help <command> # help for one command
+loom --version      # print the version
+```
+
+### Quality gate
+
+```sh
+./scripts/check.sh          # ruff check, ruff format --check, mypy, pytest
+./scripts/check.sh --fix    # apply ruff fixes first
+```
+
+The same checks run on every commit through the pre-commit hook installed by
+setup. CI is intentionally not configured yet.
 
 ## Confirmed decisions
 

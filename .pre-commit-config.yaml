@@ -1,0 +1,45 @@
+# P0 quality gate, run before each commit.
+#
+# The local hooks call .venv directly instead of "uv run" so that commits do
+# not depend on uv being installed or on its network cache. Install once with:
+#
+#     .venv/bin/pre-commit install
+#
+# Run against the whole tree at any time with:
+#
+#     .venv/bin/pre-commit run --all-files
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.6.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-toml
+      - id: check-added-large-files
+        # uv.lock is about 520 KB and is committed on purpose. The limit stays
+        # in place to catch genuinely accidental large files.
+        args: [--maxkb=1024]
+      - id: check-merge-conflict
+
+  - repo: local
+    hooks:
+      - id: ruff-check
+        name: ruff check
+        entry: .venv/bin/ruff check --fix
+        language: system
+        types: [python]
+        require_serial: true
+      - id: ruff-format
+        name: ruff format
+        entry: .venv/bin/ruff format
+        language: system
+        types: [python]
+        require_serial: true
+      - id: mypy
+        name: mypy
+        entry: .venv/bin/mypy
+        language: system
+        types: [python]
+        pass_filenames: false
+        require_serial: true
