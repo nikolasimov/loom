@@ -1,0 +1,82 @@
+# Loom
+
+**A local-first, structured task graph and project memory that a human and AI coding agents operate through the same backend** — CLI for the human, HTTP/MCP for the agents.
+
+> Status: **pre-P0 scaffold.** The repository layout exists; no functionality is implemented yet. See [PLAN.md](PLAN.md) for the full build plan.
+
+---
+
+## What Loom is
+
+Loom is a small local service that owns the *coordination state* of a project:
+
+- tasks with status, priority, dependencies, and an optional human review gate;
+- architecture/decision notes that survive sessions;
+- atomic task claiming with leases, so two agents never work the same thing;
+- structured handoffs (files touched, what failed, next step) when a session ends;
+- one append-only activity log so any session can ask *"what changed since I left?"*
+
+Three interfaces over **one service layer**: a REST API, a Typer CLI, an MCP server, plus a browser UI.
+
+## Design principles
+
+1. **The database is the only source of truth.** Markdown exports are views, never the canonical store.
+2. **Every mutation is auditable.** One append-only `event` row per change, written in the same transaction.
+3. **Interfaces are thin.** CLI, web, MCP, and REST all call the same `LoomService`.
+4. **Agent output is budgeted.** Every agent-facing response has a token target and a test asserting its size.
+5. **The server never trusts the agent.** State transitions, dependencies, review rights, and claims are enforced server-side.
+6. **Local-first by default.** Bind `127.0.0.1`, SQLite file in the repo, no cloud, no accounts.
+7. **Boring technology.** SQLite + SQLAlchemy 2, FastAPI, Pydantic v2, Typer, Jinja/HTMX.
+
+## Status
+
+| Phase | Scope | State |
+|---|---|---|
+| P0 | Foundation: project layout, tooling, ADRs | scaffold only |
+| P1 | Core & DB: engine, models, migrations, state machine, ready query | not started |
+| P2 | Claims, handoffs, reviews | not started |
+| P3 | HTTP API | not started |
+| P4 | CLI | not started |
+| P5 | MCP server | not started |
+| P6 | Web UI | not started |
+| P7 | Hardening & release | not started |
+
+The MVP cut line is **P0–P5**. Full roadmap, acceptance scenario, data model, and API surface: [PLAN.md](PLAN.md).
+
+## Repository layout
+
+```text
+loom/
+├── pyproject.toml              # uv/hatchling, extras: [server] [mcp] [dev]
+├── README.md
+├── AGENTS.md                   # managed block written by `loom init`
+├── PLAN.md
+├── src/loom/
+│   ├── config.py               # flags > env > .loom/config.toml
+│   ├── db/                     # engine, models, queries, migrations
+│   ├── core/                   # schemas, errors, state machine, service, claims, context
+│   ├── api/                    # FastAPI app, auth, problem+json, routers
+│   ├── cli/                    # Typer root + commands
+│   ├── mcp/                    # FastMCP tools
+│   └── web/                    # routes, templates, static
+├── tests/                      # unit, integration, concurrency, api, cli, e2e
+└── docs/                       # ADRs, agent protocol
+```
+
+## Getting started (once P0 lands)
+
+```sh
+uv sync --extra server --extra mcp --extra dev
+uv run loom init
+uv run loom status
+```
+
+## Documents
+
+- [PLAN.md](PLAN.md) — architecture, data model, API, roadmap, risks
+- [docs/agent-protocol.md](docs/agent-protocol.md) — the workflow agents follow
+- [docs/adr/](docs/adr/) — architecture decision records
+
+## License
+
+MIT.
