@@ -9,8 +9,11 @@ dist/
 .venv/
 venv/
 
-# Loom state — the DB is local-only, never committed (see PLAN.md §16)
-.loom/
+# Loom state (D-03, PLAN.md §0) — the DB is local-only, never committed.
+# .loom/ must be un-ignored so the committed JSONL export can live there.
+.loom/*
+!.loom/exports/
+!.loom/exports/**
 *.db
 *.db-wal
 *.db-shm

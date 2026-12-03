@@ -71,6 +71,16 @@ uv run loom init
 uv run loom status
 ```
 
+## Confirmed decisions
+
+The authoritative list is [PLAN.md §0](PLAN.md). Short version:
+
+- **Loom**, one project per directory (`.loom/` in each repo).
+- `loom.db` is gitignored; a committed JSONL export (`loom export --format jsonl`) provides durable history.
+- **MCP is in v1** — it is how agents use Loom.
+- **CLI first**; HTTP API next (MCP runs on it); web client last, stack undecided.
+- **Localhost only** — `127.0.0.1`, no remote access.
+
 ## Documents
 
 - [PLAN.md](PLAN.md) — architecture, data model, API, roadmap, risks
