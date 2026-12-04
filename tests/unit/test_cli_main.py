@@ -1,4 +1,4 @@
-"""Tests for the P0 entry point: loom --version, loom help, and exit codes."""
+"""Tests for the P0 entry point: loom --version, help output, and exit codes."""
 
 from __future__ import annotations
 
@@ -47,23 +47,20 @@ def test_no_args_prints_help_and_exits_zero() -> None:
     assert "Usage" in result.stdout
 
 
-def test_help_command_prints_root_help() -> None:
+def test_help_flag_prints_root_help() -> None:
+    result = runner.invoke(app, ["--help"])
+
+    assert result.exit_code == 0
+    assert "Usage" in result.stdout
+
+
+def test_help_subcommand_is_not_registered() -> None:
+    """There is no `help` sub-command by design.
+
+    Bare `loom` and `loom --help` both print help. A separate sub-command
+    would add a third way to do the same thing.
+    """
     result = runner.invoke(app, ["help"])
-
-    assert result.exit_code == 0
-    assert "Usage" in result.stdout
-    assert "help" in result.stdout
-
-
-def test_help_for_a_command() -> None:
-    result = runner.invoke(app, ["help", "help"])
-
-    assert result.exit_code == 0
-    assert "Usage" in result.stdout
-
-
-def test_help_for_unknown_command_fails() -> None:
-    result = runner.invoke(app, ["help", "nope"])
 
     assert result.exit_code != 0
 
@@ -88,7 +85,7 @@ def test_module_entry_point_runs() -> None:
     assert proc.stdout.strip() == f"loom {loom.__version__}"
 
 
-@pytest.mark.parametrize("argv", [["--help"], ["help"]])
+@pytest.mark.parametrize("argv", [[], ["--help"]])
 def test_help_mentions_purpose(argv: list[str]) -> None:
     result = runner.invoke(app, argv)
 

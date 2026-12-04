@@ -99,9 +99,9 @@ From the repo root, `./bin/loom` works without touching PATH.
 ### Commands available today
 
 ```sh
-loom                # print help
-loom help           # print help
-loom help <command> # help for one command
+loom                # list commands
+loom --help         # same output
+loom <command> --help   # flags for one command
 loom --version      # print the version
 ```
 
