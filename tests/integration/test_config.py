@@ -79,12 +79,16 @@ def test_start_defaults_to_the_current_working_directory(
     assert find_project().root == loom_project
 
 
-def test_non_project_raises_readable_error(loom_project: Path) -> None:
+def test_non_project_raises_readable_error(project_root: Path) -> None:
     """D-02: outside a project, tell the user exactly what to run.
 
     The hint matters: agents read `hint` literally and act on it.
+
+    The directory must be a *sibling* of a project, not a child: a child of a
+    project is still inside it, and walking up finds the parent's `.loom/`,
+    which is the behavior other tests rely on.
     """
-    outside = loom_project / "build"
+    outside = project_root.parent / "not-a-loom-repo"
     outside.mkdir()
 
     with pytest.raises(ProjectNotFound) as excinfo:
