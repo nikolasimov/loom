@@ -56,16 +56,20 @@ loom/
 │   ├── setup.sh                # one-command dev setup
 │   └── check.sh                # local quality gate
 ├── src/loom/
-│   ├── config.py               # flags > env > .loom/config.toml
-│   ├── db/                     # engine, models, queries, migrations
-│   ├── core/                   # schemas, errors, state machine, service, claims, context
-│   ├── api/                    # FastAPI app, auth, problem+json, routers
-│   ├── cli/                    # Typer root + commands
-│   ├── mcp/                    # FastMCP tools
-│   └── web/                    # routes, templates, static
-├── tests/                      # unit, integration, concurrency, api, cli, e2e
+│   ├── __init__.py             # package metadata, __version__
+│   └── cli/
+│       ├── __init__.py
+│       └── main.py             # Typer application
+├── tests/
+│   ├── __init__.py
+│   └── unit/
+│       └── test_cli_main.py
 └── docs/                       # ADRs, agent protocol
 ```
+
+Directories are created by the phase that needs them, not ahead of time. The
+target layout for later phases is in [PLAN.md §12](PLAN.md); `config.py`, `db/`,
+`core/`, `api/`, `mcp/`, and `web/` arrive with P1 through P6.
 
 ## Getting started
 
