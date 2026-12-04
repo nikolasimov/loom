@@ -2,7 +2,7 @@
 
 **One-liner:** a local-first, structured task graph and project memory that a human and AI coding agents operate through the same backend — CLI for the human, HTTP/MCP for the agents.
 
-**Status:** plan v1 · all key decisions confirmed (§0) · see §15 for current phase.
+**Status:** plan v1 · all key decisions confirmed (§0) · P0 done · see §15 for current phase.
 
 > **Working from this plan:** §0 is the authoritative list of confirmed decisions. When a decision is confirmed, changed, or deferred, edit §0 **in the same commit** as the work that depends on it — and wherever possible record the *why* as a decision note in Loom itself (`loom note add --kind decision …`) once the core is dogfooding. §18 holds open questions only; candidates live in §18.1.
 
@@ -633,16 +633,16 @@ Coverage target: 85% on `core/`, 70% overall. Performance smoke: 5,000 tasks / 2
 
 Assumes one developer, part-time ~4 h/day, familiar with the stack. Ranges are focused working days; add ~20% buffer.
 
-| Phase | Scope | Days | Exit criteria |
-|---|---|---|---|
-| **P0 Foundation** | uv project, src layout, ruff/mypy/pytest/pre-commit, ADR-0001/0002, `loom --version` | 1–2 | CI green on an empty app |
-| **P1 Core & DB** | engine + `write_tx`, models, Alembic 0001, state machine, deps + cycle check, ready query, events, `loom init`, `task add/list/show/edit`, unit tests | 4–5 | `loom init && loom task add` works; ready ordering correct; cycles rejected |
-| **P2 Claims, handoffs, reviews** | claim/heartbeat/release/expiry, handoff log, submit/approve/request-changes, review policy, concurrency suite | 3–4 | 32-way race passes; expiry re-queues; human-only approval enforced |
-| **P3 HTTP API** | FastAPI factory, token auth + roles, problem+json, all v1 routes, OpenAPI, SSE, ASGI tests | 3–4 | Full flow via curl; contract tests green |
-| **P4 CLI** | all commands, Rich dashboards, exit codes, `--json`, `brief`, review UX, completions; **start dogfooding** | 4–5 | Human + one agent run the auth scenario through CLI/HTTP only |
-| **P5 MCP** *(core scope, D-04 — may move ahead of finishing P4)* | FastMCP server, 15 tools, budgets, `AGENTS.md` template, client configs, budget tests | 2–3 | Cold agent session completes a task via MCP with no extra prompt |
-| **P6 Web UI** | HTMX dashboard/board/detail/review/notes/activity, SSE, login, Playwright smoke | 6–8 | Whole human loop in the browser, phone-width usable |
-| **P7 Hardening & release** | packaging (`uvx loom`), Docker (optional), backup/export/import, perf pass, docs, shell completions, Textual board if time | 3–4 | `pipx install` → working in a fresh repo; v1.0 tag |
+| Phase | Scope | Days | Exit criteria | State |
+|---|---|---|---|---|
+| **P0 Foundation** | uv project, src layout, ruff/mypy/pytest/pre-commit, ADR-0001/0002, `loom --version` | 1–2 | CI green on an empty app | **done** |
+| **P1 Core & DB** | engine + `write_tx`, models, Alembic 0001, state machine, deps + cycle check, ready query, events, `loom init`, `task add/list/show/edit`, unit tests | 4–5 | `loom init && loom task add` works; ready ordering correct; cycles rejected | next |
+| **P2 Claims, handoffs, reviews** | claim/heartbeat/release/expiry, handoff log, submit/approve/request-changes, review policy, concurrency suite | 3–4 | 32-way race passes; expiry re-queues; human-only approval enforced | not started |
+| **P3 HTTP API** | FastAPI factory, token auth + roles, problem+json, all v1 routes, OpenAPI, SSE, ASGI tests | 3–4 | Full flow via curl; contract tests green | not started |
+| **P4 CLI** | all commands, Rich dashboards, exit codes, `--json`, `brief`, review UX, completions; **start dogfooding** | 4–5 | Human + one agent run the auth scenario through CLI/HTTP only | not started |
+| **P5 MCP** *(core scope, D-04 — may move ahead of finishing P4)* | FastMCP server, 15 tools, budgets, `AGENTS.md` template, client configs, budget tests | 2–3 | Cold agent session completes a task via MCP with no extra prompt | not started |
+| **P6 Web UI** | HTMX dashboard/board/detail/review/notes/activity, SSE, login, Playwright smoke | 6–8 | Whole human loop in the browser, phone-width usable | not started |
+| **P7 Hardening & release** | packaging (`uvx loom`), Docker (optional), backup/export/import, perf pass, docs, shell completions, Textual board if time | 3–4 | `pipx install` → working in a fresh repo; v1.0 tag | not started |
 
 **Total:** ~26–35 focused days (≈ 6–7 weeks part-time, ~3 weeks full-time).
 
@@ -709,7 +709,7 @@ Everything below was resolved in the first review round; see §0 for the answers
 ## 19. Immediate next steps
 
 1. ~~Confirm §18~~ → done: D-01…D-06 in §0.
-2. Scaffold P0 (remaining): engine/pragmas, models, Alembic 0001 — the layout and ADRs already exist in the repo.
-3. P1 core: state machine, `LoomService`, `loom init`, `loom task add/list/show`, unit + concurrency tests.
+2. ~~Scaffold P0~~ → done. The project installs, `loom --version` works, and `scripts/check.sh` runs ruff, mypy and pytest. Engine, models and Alembic 0001 belong to P1, per the §15 table.
+3. P1 core: engine + pragmas, models, Alembic 0001, state machine, `LoomService`, `loom init`, `loom task add/list/show`, unit + concurrency tests.
 4. After P3, decide the MCP timing question (§18.1 #2) — MCP is the interface that matters most for agents.
 5. Dogfood loop: create the `AUTH` milestone in Loom itself, let an agent claim a task via MCP, review it, and see whether the workflow feels right before starting the web UI.

@@ -2,7 +2,9 @@
 
 **A local-first, structured task graph and project memory that a human and AI coding agents operate through the same backend** — CLI for the human, HTTP/MCP for the agents.
 
-> Status: **pre-P0 scaffold.** The repository layout exists; no functionality is implemented yet. See [PLAN.md](PLAN.md) for the full build plan.
+> Status: **P0 done.** The project installs, the `loom` command runs, and the
+> quality gate passes. No product functionality yet; P1 adds the database,
+> models and task commands. See [PLAN.md](PLAN.md) for the full build plan.
 
 ---
 
@@ -33,7 +35,7 @@ Three interfaces over **one service layer**: a REST API, a Typer CLI, an MCP ser
 | Phase | Scope | State |
 |---|---|---|
 | P0 | Foundation: project layout, tooling, ADRs | done |
-| P1 | Core & DB: engine, models, migrations, state machine, ready query | not started |
+| P1 | Core & DB: engine, models, migrations, state machine, ready query | next |
 | P2 | Claims, handoffs, reviews | not started |
 | P3 | HTTP API | not started |
 | P4 | CLI | not started |
