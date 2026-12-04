@@ -3,6 +3,8 @@ from __future__ import annotations
 import typer
 
 from loom import __version__
+from loom.cli.commands.init import init_command
+from loom.cli.commands.task import task_app
 
 app = typer.Typer(
     name="loom",
@@ -12,6 +14,9 @@ app = typer.Typer(
     no_args_is_help=False,
     add_completion=False,
 )
+
+app.add_typer(task_app, name="task")
+app.command("init")(init_command)
 
 
 def _version_callback(*, value: bool) -> None:

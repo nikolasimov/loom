@@ -2,9 +2,10 @@
 
 **A local-first, structured task graph and project memory that a human and AI coding agents operate through the same backend** — CLI for the human, HTTP/MCP for the agents.
 
-> Status: **P0 done.** The project installs, the `loom` command runs, and the
-> quality gate passes. No product functionality yet; P1 adds the database,
-> models and task commands. See [PLAN.md](PLAN.md) for the full build plan.
+> Status: **P1 done.** The database, schema and task commands work end to end:
+> `loom init` creates a project, `loom task add/list/show/edit` maintain the
+> graph, and the ready rule and cycle checks are enforced. Claims and reviews
+> are next (P2). See [PLAN.md](PLAN.md) for the full build plan.
 
 ---
 
@@ -35,8 +36,8 @@ Three interfaces over **one service layer**: a REST API, a Typer CLI, an MCP ser
 | Phase | Scope | State |
 |---|---|---|
 | P0 | Foundation: project layout, tooling, ADRs | done |
-| P1 | Core & DB: engine, models, migrations, state machine, ready query | next |
-| P2 | Claims, handoffs, reviews | not started |
+| P1 | Core & DB: engine, models, migrations, state machine, ready query | done |
+| P2 | Claims, handoffs, reviews | next |
 | P3 | HTTP API | not started |
 | P4 | CLI | not started |
 | P5 | MCP server | not started |
@@ -59,25 +60,40 @@ loom/
 │   └── check.sh                # local quality gate
 ├── src/loom/
 │   ├── __init__.py             # package metadata, __version__
-│   └── cli/
-│       ├── __init__.py
-│       └── main.py             # Typer application
+│   ├── config.py               # project discovery, settings precedence
+│   ├── cli/
+│   │   ├── main.py             # Typer root
+│   │   ├── deps.py             # project resolution + error rendering
+│   │   └── commands/
+│   │       ├── init.py         # loom init
+│   │       └── task.py         # loom task add|list|show|edit
+│   ├── core/
+│   │   ├── agents_md.py        # managed AGENTS.md block
+│   │   ├── clock.py            # ISO-8601 UTC timestamps
+│   │   ├── errors.py           # LoomError hierarchy + exit codes
+│   │   ├── ids.py              # ULIDs
+│   │   ├── service.py          # LoomService: the one façade
+│   │   └── state_machine.py    # the section 3.2 transition table
+│   └── db/
+│       ├── engine.py           # pragmas, write_tx (BEGIN IMMEDIATE)
+│       ├── migrate.py          # programmatic Alembic
+│       ├── models.py           # SQLAlchemy 2 declarative models
+│       ├── queries.py          # ready rule, cycle check
+│       └── migrations/         # Alembic env + 0001
 ├── tests/
-│   ├── __init__.py
-│   └── unit/
-│       └── test_cli_main.py
+│   ├── unit/                   # state machine, ids, clock, CLI root
+│   └── integration/            # config, engine, migrations, service, CLI
 └── docs/                       # ADRs, agent protocol
 ```
 
 Directories are created by the phase that needs them, not ahead of time. The
-target layout for later phases is in [PLAN.md section 12](PLAN.md); `config.py`, `db/`,
-`core/`, `api/`, `mcp/`, and `web/` arrive with P1 through P6.
+target layout for later phases is in [PLAN.md section 12](PLAN.md); `api/`, `mcp/`,
+and `web/` arrive with P3 through P6.
 
 ## Getting started
 
-P0 ships on tooling only: the `loom` command exists and reports its version, and
-the quality gate is wired up. Task, note, and serve commands arrive in later
-phases.
+P1 gives you a working task graph on SQLite. `loom init` creates `.loom/`, a
+config file, the managed AGENTS.md block, and a migrated database.
 
 ### Setup
 
@@ -103,9 +119,20 @@ From the repo root, `./bin/loom` works without touching PATH.
 ```sh
 loom                # list commands
 loom --help         # same output
-loom <command> --help   # flags for one command
 loom --version      # print the version
+
+loom init [--name] [--force]        # create .loom/, config.toml, AGENTS.md block, DB
+loom task add "Title" --milestone AUTH --priority 1 --needs-review \
+             --depends-on AUTH-2 --tag db-migration
+loom task list [--ready] [--status] [--milestone] [--all] [--json]
+loom task show AUTH-3 [--json]
+loom task edit AUTH-3 --priority 0 --title "..." --status done
 ```
+
+`--json` is available on every `task` subcommand for scripts and agents. Exit
+codes are stable: 0 success, 1 generic failure, 2 usage, 3 not in a project or
+task not ready, 4 claim conflict, 5 forbidden role, 6 validation or version
+conflict.
 
 ### Quality gate
 

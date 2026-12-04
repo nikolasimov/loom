@@ -2,7 +2,7 @@
 
 **One-liner:** a local-first, structured task graph and project memory that a human and AI coding agents operate through the same backend — CLI for the human, HTTP/MCP for the agents.
 
-**Status:** plan v1 · all key decisions confirmed (section 0) · P0 done · see section 15 for current phase.
+**Status:** plan v1 · all key decisions confirmed (section 0) · P0 and P1 done · see section 15 for current phase.
 
 > **Working from this plan:** Section 0 is the authoritative list of confirmed decisions. When a decision is confirmed, changed, or deferred, edit section 0 **in the same commit** as the work that depends on it — and wherever possible record the *why* as a decision note in Loom itself (`loom note add --kind decision …`) once the core is dogfooding. Section 18 holds open questions only; candidates live in section 18.1.
 
@@ -636,8 +636,8 @@ Assumes one developer, part-time ~4 h/day, familiar with the stack. Ranges are f
 | Phase | Scope | Days | Exit criteria | State |
 |---|---|---|---|---|
 | **P0 Foundation** | uv project, src layout, ruff/mypy/pytest/pre-commit, ADR-0001/0002, `loom --version` | 1–2 | CI green on an empty app | **done** |
-| **P1 Core & DB** | engine + `write_tx`, models, Alembic 0001, state machine, deps + cycle check, ready query, events, `loom init`, `task add/list/show/edit`, unit tests | 4–5 | `loom init && loom task add` works; ready ordering correct; cycles rejected | next |
-| **P2 Claims, handoffs, reviews** | claim/heartbeat/release/expiry, handoff log, submit/approve/request-changes, review policy, concurrency suite | 3–4 | 32-way race passes; expiry re-queues; human-only approval enforced | not started |
+| **P1 Core & DB** | engine + `write_tx`, models, Alembic 0001, state machine, deps + cycle check, ready query, events, `loom init`, `task add/list/show/edit`, unit tests | 4–5 | `loom init && loom task add` works; ready ordering correct; cycles rejected | **done** |
+| **P2 Claims, handoffs, reviews** | claim/heartbeat/release/expiry, handoff log, submit/approve/request-changes, review policy, concurrency suite | 3–4 | 32-way race passes; expiry re-queues; human-only approval enforced | next |
 | **P3 HTTP API** | FastAPI factory, token auth + roles, problem+json, all v1 routes, OpenAPI, SSE, ASGI tests | 3–4 | Full flow via curl; contract tests green | not started |
 | **P4 CLI** | all commands, Rich dashboards, exit codes, `--json`, `brief`, review UX, completions; **start dogfooding** | 4–5 | Human + one agent run the auth scenario through CLI/HTTP only | not started |
 | **P5 MCP** *(core scope, D-04 — may move ahead of finishing P4)* | FastMCP server, 15 tools, budgets, `AGENTS.md` template, client configs, budget tests | 2–3 | Cold agent session completes a task via MCP with no extra prompt | not started |
@@ -710,6 +710,6 @@ Everything below was resolved in the first review round; see section 0 for the a
 
 1. ~~Confirm section 18~~ → done: D-01…D-06 in section 0.
 2. ~~Scaffold P0~~ → done. The project installs, `loom --version` works, and `scripts/check.sh` runs ruff, mypy and pytest. Engine, models and Alembic 0001 belong to P1, per the section 15 table.
-3. P1 core: engine + pragmas, models, Alembic 0001, state machine, `LoomService`, `loom init`, `loom task add/list/show`, unit + concurrency tests.
-4. After P3, decide the MCP timing question (section 18.1 #2) — MCP is the interface that matters most for agents.
-5. Dogfood loop: create the `AUTH` milestone in Loom itself, let an agent claim a task via MCP, review it, and see whether the workflow feels right before starting the web UI.
+3. ~~P1 core~~ → done: engine + pragmas, models, Alembic 0001, state machine, `LoomService`, `loom init`, `loom task add/list/show/edit`, dependency cycle check and ready query, 128 tests. Decisions recorded in P1: the engine lazily migrates (D-03 means a fresh clone has no DB), administrative transitions are any-human (the plan says "human", not "owner"), and the migration runner lives inside the package so an installed Loom can migrate itself.
+4. P2 next: claims with leases, the handoff log, and the review endpoints, plus the 32-process claim race and the lease-expiry sweep. `write_tx` and the state machine already provide the primitives; P2 adds the lease math and the actors that hold claims.
+5. Later: the dogfood loop — create the `AUTH` milestone in Loom itself, let an agent claim a task via MCP, review it, and see whether the workflow feels right before starting the web UI.
