@@ -70,7 +70,7 @@ loom/
 ```
 
 Directories are created by the phase that needs them, not ahead of time. The
-target layout for later phases is in [PLAN.md §12](PLAN.md); `config.py`, `db/`,
+target layout for later phases is in [PLAN.md section 12](PLAN.md); `config.py`, `db/`,
 `core/`, `api/`, `mcp/`, and `web/` arrive with P1 through P6.
 
 ## Getting started
@@ -119,7 +119,7 @@ setup. CI is intentionally not configured yet.
 
 ## Confirmed decisions
 
-The authoritative list is [PLAN.md §0](PLAN.md). Short version:
+The authoritative list is [PLAN.md section 0](PLAN.md). Short version:
 
 - **Loom**, one project per directory (`.loom/` in each repo).
 - `loom.db` is gitignored; a committed JSONL export (`loom export --format jsonl`) provides durable history.

@@ -2,9 +2,9 @@
 
 **One-liner:** a local-first, structured task graph and project memory that a human and AI coding agents operate through the same backend — CLI for the human, HTTP/MCP for the agents.
 
-**Status:** plan v1 · all key decisions confirmed (§0) · P0 done · see §15 for current phase.
+**Status:** plan v1 · all key decisions confirmed (section 0) · P0 done · see section 15 for current phase.
 
-> **Working from this plan:** §0 is the authoritative list of confirmed decisions. When a decision is confirmed, changed, or deferred, edit §0 **in the same commit** as the work that depends on it — and wherever possible record the *why* as a decision note in Loom itself (`loom note add --kind decision …`) once the core is dogfooding. §18 holds open questions only; candidates live in §18.1.
+> **Working from this plan:** Section 0 is the authoritative list of confirmed decisions. When a decision is confirmed, changed, or deferred, edit section 0 **in the same commit** as the work that depends on it — and wherever possible record the *why* as a decision note in Loom itself (`loom note add --kind decision …`) once the core is dogfooding. Section 18 holds open questions only; candidates live in section 18.1.
 
 ---
 
@@ -15,15 +15,15 @@ Binding for v1. Each one is reflected elsewhere in this plan; if you change a de
 | # | Decision | Where enforced |
 |---|---|---|
 | **D-01 Naming** | The product is **Loom**. Package `loom`, CLI `loom`, MCP server name `loom`. | pyproject, entry point `loom.cli.main:app` |
-| **D-02 Project scope** | **One project per directory.** Each repo has its own `.loom/` (config + DB); no multi-project database or dashboard in v1. Behavior outside any project: clear "not in a Loom project, run `loom init`" error (exit 3). | Location resolution (§8), §17 |
-| **D-03 Storage model** | **`loom.db` is gitignored.** Durability comes from a **committed JSONL export** (`loom export --format jsonl`) that is read-only, stamped with generation time and a content hash. Loom never imports automatically; `loom import` is explicit and destructive-warn. | §12 layout, `.gitignore`, `export`/`import` commands, §16 |
-| **D-04 MCP in v1** | MCP is **core scope, not an extra** — it is how agents use Loom. Any MCP/Core trade-off resolves in favor of MCP. **Planned order: after the CLI.** Context bundles (§11), leases (§6), and handoffs are load-bearing for MCP and land in P1–P2 for that reason. | §10, §15 |
-| **D-05 Exposure** | **Localhost only.** Bind `127.0.0.1` always; no `--host` flag in v1. Team servers, remote access, per-user accounts are out of scope. | §7, §9, §17 |
-| **D-06 Interface order** | **CLI first, then MCP, then web.** Build order: Core → CLI → HTTP API (thin — MCP runs on it, so whoever needs it pulls it forward) → MCP → Web. The CLI is the human's interface and the fastest way to exercise the core. The web client is deliberately last and its stack is undecided (§18.1). | §15 roadmap |
+| **D-02 Project scope** | **One project per directory.** Each repo has its own `.loom/` (config + DB); no multi-project database or dashboard in v1. Behavior outside any project: clear "not in a Loom project, run `loom init`" error (exit 3). | Location resolution (section 8), section 17 |
+| **D-03 Storage model** | **`loom.db` is gitignored.** Durability comes from a **committed JSONL export** (`loom export --format jsonl`) that is read-only, stamped with generation time and a content hash. Loom never imports automatically; `loom import` is explicit and destructive-warn. | section 12 layout, `.gitignore`, `export`/`import` commands, section 16 |
+| **D-04 MCP in v1** | MCP is **core scope, not an extra** — it is how agents use Loom. Any MCP/Core trade-off resolves in favor of MCP. **Planned order: after the CLI.** Context bundles (section 11), leases (section 6), and handoffs are load-bearing for MCP and land in P1–P2 for that reason. | section 10, section 15 |
+| **D-05 Exposure** | **Localhost only.** Bind `127.0.0.1` always; no `--host` flag in v1. Team servers, remote access, per-user accounts are out of scope. | section 7, section 9, section 17 |
+| **D-06 Interface order** | **CLI first, then MCP, then web.** Build order: Core → CLI → HTTP API (thin — MCP runs on it, so whoever needs it pulls it forward) → MCP → Web. The CLI is the human's interface and the fastest way to exercise the core. The web client is deliberately last and its stack is undecided (section 18.1). | section 15 roadmap |
 
 ### 0.1 Sequencing note (D-04 vs D-06)
 
-MCP ships in v1 and it is the priority interface for agents — but the plan *orders* the CLI before it. That is not a contradiction: the HTTP API from P3 is the backend MCP needs, so MCP can be pulled forward to **directly after P3** (ahead of finishing the CLI) if you want agent sessions working as early as possible. Decision to make when we reach P3; default until then is the roadmap in §15.
+MCP ships in v1 and it is the priority interface for agents — but the plan *orders* the CLI before it. That is not a contradiction: the HTTP API from P3 is the backend MCP needs, so MCP can be pulled forward to **directly after P3** (ahead of finishing the CLI) if you want agent sessions working as early as possible. Decision to make when we reach P3; default until then is the roadmap in section 15.
 
 ---
 
@@ -280,7 +280,7 @@ CREATE INDEX ix_event_task   ON event(task_id, seq);
 
 - dependency graph is acyclic (recursive CTE check inside the write transaction);
 - a task cannot depend on itself;
-- no state transition outside the table in §3.2;
+- no state transition outside the table in section 3.2;
 - a claim token can only be used by the actor that owns it;
 - `version` increments on every task mutation;
 - every task mutation emits exactly one event.
@@ -361,7 +361,7 @@ Base: `/api/v1`. **Localhost only** (D-05): the server binds `127.0.0.1` with no
 | `POST /tasks/{key}/complete` | Direct done when review not required |
 | `POST /tasks/{key}/reopen` | Human only |
 | `GET/POST /tasks/{key}/handoffs` | Session handoff trail |
-| `GET /tasks/{key}/context` | Token-budgeted context pack (see §10) |
+| `GET /tasks/{key}/context` | Token-budgeted context pack (see section 10) |
 | `GET/POST /notes`, `PATCH /notes/{key}` | Decisions; `POST /notes/{key}/supersede` |
 | `GET /search?q=` | FTS across tasks, notes, handoffs |
 | `GET /events?since=` | Change feed for incremental session context |
@@ -454,11 +454,11 @@ loom auth token list|revoke
 
 ## 9. Web client
 
-**Stack: undecided — deferred per D-06 (web is last, CLI first). Working assumption: server-rendered HTMX + Jinja2 in the same FastAPI process, Tailwind via a built CSS file, SortableJS for drag-and-drop, SSE for live updates.** One language, no Node build pipeline, no SPA state duplication, and the API stays fully usable for a future React client. A React/TanStack SPA is the alternative if the UI becomes the product's centerpiece — estimate +2 weeks and a Node toolchain. Decide at P6 (§18.1 #1); nothing in P0–P5 depends on the choice beyond keeping the REST API clean.
+**Stack: undecided — deferred per D-06 (web is last, CLI first). Working assumption: server-rendered HTMX + Jinja2 in the same FastAPI process, Tailwind via a built CSS file, SortableJS for drag-and-drop, SSE for live updates.** One language, no Node build pipeline, no SPA state duplication, and the API stays fully usable for a future React client. A React/TanStack SPA is the alternative if the UI becomes the product's centerpiece — estimate +2 weeks and a Node toolchain. Decide at P6 (section 18.1 #1); nothing in P0–P5 depends on the choice beyond keeping the REST API clean.
 
 ## 9. Web client (P6, stack TBD)
 
-Web is the **last** interface (D-06) and its stack is undecided (§18.1 #1). What is fixed regardless of stack: it is a thin client over the same API as everything else, localhost only (D-05), and the human review queue is its first job. The pages below describe intended scope.
+Web is the **last** interface (D-06) and its stack is undecided (section 18.1 #1). What is fixed regardless of stack: it is a thin client over the same API as everything else, localhost only (D-05), and the human review queue is its first job. The pages below describe intended scope.
 
 Pages:
 
@@ -580,7 +580,7 @@ loom/
 │   ├── concurrency/            # multiprocessing claim races, CLI+server writes
 │   ├── api/                    # httpx ASGI, auth, problem+json, OpenAPI validity
 │   ├── cli/                    # CliRunner, exit codes, JSON mode
-│   └── e2e/                    # the §1 acceptance scenario, Playwright smoke
+│   └── e2e/                    # the section 1 acceptance scenario, Playwright smoke
 └── docs/
     ├── adr/0001-sqlite.md      # + 0002-shared-service-layer, 0003-htmx
     └── agent-protocol.md
@@ -623,7 +623,7 @@ No Redis, no Postgres, no Docker requirement, no background queue. The whole thi
 7. **API contract** — responses validate against Pydantic models; OpenAPI schema is valid; unknown fields rejected.
 8. **Token budgets** — byte-size assertions per MCP tool and `brief`/`context`.
 9. **Migrations** — `upgrade head` from empty, `downgrade` one step, `upgrade` again.
-10. **E2E** — the §1 scenario driven through the API with two distinct agent tokens and a human token, asserting the exact status/ready/event trail.
+10. **E2E** — the section 1 scenario driven through the API with two distinct agent tokens and a human token, asserting the exact status/ready/event trail.
 
 Coverage target: 85% on `core/`, 70% overall. Performance smoke: 5,000 tasks / 20,000 events → `brief` < 50 ms, `ready` < 15 ms, search < 30 ms.
 
@@ -646,7 +646,7 @@ Assumes one developer, part-time ~4 h/day, familiar with the stack. Ranges are f
 
 **Total:** ~26–35 focused days (≈ 6–7 weeks part-time, ~3 weeks full-time).
 
-**Critical path:** P1 → P2 → P3 → P4 → P5. P6 can start once P3 is stable and run in parallel. The MVP cut line is **P0–P5**: at that point the agent workflow is fully usable and the web client is a convenience. MCP is core scope (D-04) and the interface agents actually use — if P3 finishes early, take P5 before polishing P4 (§18.1 #2). Web stack is undecided and not on the critical path (D-06).
+**Critical path:** P1 → P2 → P3 → P4 → P5. P6 can start once P3 is stable and run in parallel. The MVP cut line is **P0–P5**: at that point the agent workflow is fully usable and the web client is a convenience. MCP is core scope (D-04) and the interface agents actually use — if P3 finishes early, take P5 before polishing P4 (section 18.1 #2). Web stack is undecided and not on the critical path (D-06).
 
 **Dogfooding:** from P4, Loom tracks its own build (milestones per phase, tasks as acceptance criteria above), and `loom export --format md` regenerates a progress snapshot for the README.
 
@@ -686,19 +686,19 @@ Assumes one developer, part-time ~4 h/day, familiar with the stack. Ranges are f
 
 ## 18. Open questions
 
-Everything below was resolved in the first review round; see §0 for the answers. §18.1 lists decisions that are still genuinely open.
+Everything below was resolved in the first review round; see section 0 for the answers. Section 18.1 lists decisions that are still genuinely open.
 
 ### 18.1 Still open (decide at the phase in brackets)
 
 1. **Web client stack** — HTMX + Jinja (assumed, one language) vs. React SPA (+~2 weeks, Node toolchain). *(P6 — CLI and MCP come first, so this doesn't block anything now.)*
-2. **MCP timing** — ship MCP right after P3 (ahead of the full CLI) or at its roadmap slot in P5. *(Decision at P3, see §0.1.)*
+2. **MCP timing** — ship MCP right after P3 (ahead of the full CLI) or at its roadmap slot in P5. *(Decision at P3, see section 0.1.)*
 
 ### 18.2 Resolved
 
 | # | Question | Outcome |
 |---|---|---|
 | 1 | Project scope | One project per `.loom/` directory → **D-02** |
-| 2 | Web stack | Deferred; CLI first → **D-06**, §18.1 |
+| 2 | Web stack | Deferred; CLI first → **D-06**, section 18.1 |
 | 3 | MCP in v1 | Yes, core scope → **D-04** |
 | 4 | Git storage | Gitignore `loom.db` + committed JSONL export → **D-03** |
 | 5 | Exposure | Localhost only → **D-05** |
@@ -708,8 +708,8 @@ Everything below was resolved in the first review round; see §0 for the answers
 
 ## 19. Immediate next steps
 
-1. ~~Confirm §18~~ → done: D-01…D-06 in §0.
-2. ~~Scaffold P0~~ → done. The project installs, `loom --version` works, and `scripts/check.sh` runs ruff, mypy and pytest. Engine, models and Alembic 0001 belong to P1, per the §15 table.
+1. ~~Confirm section 18~~ → done: D-01…D-06 in section 0.
+2. ~~Scaffold P0~~ → done. The project installs, `loom --version` works, and `scripts/check.sh` runs ruff, mypy and pytest. Engine, models and Alembic 0001 belong to P1, per the section 15 table.
 3. P1 core: engine + pragmas, models, Alembic 0001, state machine, `LoomService`, `loom init`, `loom task add/list/show`, unit + concurrency tests.
-4. After P3, decide the MCP timing question (§18.1 #2) — MCP is the interface that matters most for agents.
+4. After P3, decide the MCP timing question (section 18.1 #2) — MCP is the interface that matters most for agents.
 5. Dogfood loop: create the `AUTH` milestone in Loom itself, let an agent claim a task via MCP, review it, and see whether the workflow feels right before starting the web UI.
